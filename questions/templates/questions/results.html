@@ -1,0 +1,7 @@
+<h1>Results</h1>
+<p>You got {{ score }} out of {{ answered }}.</p>
+
+<form method="post" action="{% url 'restart' %}">
+  {% csrf_token %}
+  <button type="submit">Restart</button>
+</form>
