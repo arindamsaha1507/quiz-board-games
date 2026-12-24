@@ -12,3 +12,9 @@
 {% if selected %}
   <p>{% if is_correct %}Correct!{% else %}Not quite, try again.{% endif %}</p>
 {% endif %}
+
+{% if next_question %}
+  <a href="{% url 'question_detail' next_question.pk %}">Next question</a>
+{% else %}
+  <p>That was the last question.</p>
+{% endif %}
