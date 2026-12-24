@@ -1,0 +1,14 @@
+<h1>{{ question.text }}</h1>
+
+<form method="post">
+  {% csrf_token %}
+  <label><input type="radio" name="answer" value="a" required> {{ question.option_a }}</label><br>
+  <label><input type="radio" name="answer" value="b"> {{ question.option_b }}</label><br>
+  <label><input type="radio" name="answer" value="c"> {{ question.option_c }}</label><br>
+  <label><input type="radio" name="answer" value="d"> {{ question.option_d }}</label><br>
+  <button type="submit">Check</button>
+</form>
+
+{% if selected %}
+  <p>{% if is_correct %}Correct!{% else %}Not quite, try again.{% endif %}</p>
+{% endif %}
