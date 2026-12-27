@@ -7,6 +7,7 @@ from .models import MultipleChoiceQuestion
 def question_detail(request: HttpRequest, pk: int):
     question = get_object_or_404(MultipleChoiceQuestion, pk=pk)
     selected = request.POST.get("answer")
+    is_correct = question.is_correct(selected) if selected else None
     next_question = (
         MultipleChoiceQuestion.objects.filter(pk__gt=question.pk).order_by("pk").first()
     )
@@ -14,8 +15,8 @@ def question_detail(request: HttpRequest, pk: int):
     results: dict[str, bool] = request.session.get("results", {})
     key = str(question.pk)
 
-    if selected and key not in results:
-        results[key] = selected == question.correct_option
+    if selected and key not in results and is_correct is not None:
+        results[key] = is_correct
         request.session["results"] = results
 
     score = sum(results.values())
@@ -25,7 +26,7 @@ def question_detail(request: HttpRequest, pk: int):
         {
             "question": question,
             "selected": selected,
-            "is_correct": selected == question.correct_option,
+            "is_correct": is_correct,
             "next_question": next_question,
             "score": score,
             "answered": len(results),

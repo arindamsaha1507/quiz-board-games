@@ -9,12 +9,9 @@ class QuestionDetailViewTests(TestCase):
     def setUpTestData(cls):
         # Create a sample question for testing
         cls.question = MultipleChoiceQuestion.objects.create(
-            text="What is the capital of France?",
-            option_a="Berlin",
-            option_b="Madrid",
-            option_c="Paris",
-            option_d="Rome",
-            correct_option="c",
+            prompt="What is the capital of France?",
+            options_text="Berlin\nMadrid\nParis\nRome",
+            answer="Paris",
         )
 
     def test_question_detail_view(self):
@@ -28,20 +25,18 @@ class QuestionDetailViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
         # Check that the question text is in the response
-        self.assertContains(response, question.text)
+        self.assertContains(response, question.prompt)
 
         # Check that the options are in the response
-        self.assertContains(response, question.option_a)
-        self.assertContains(response, question.option_b)
-        self.assertContains(response, question.option_c)
-        self.assertContains(response, question.option_d)
+        for option in question.options:
+            self.assertContains(response, option)
 
     def test_question_detail_view_post(self):
         # Use the sample question created in setUpTestData
         question = self.question
 
         # Make a POST request to the question detail view with the selected answer
-        response = self.client.post(f"/questions/{question.pk}/", {"answer": "c"})
+        response = self.client.post(f"/questions/{question.pk}/", {"answer": "Paris"})
 
         # Check that the response is 200 OK
         self.assertEqual(response.status_code, 200)
@@ -58,10 +53,10 @@ class QuestionDetailViewTests(TestCase):
         question = self.question
 
         # Make a POST request to the question detail view with the selected answer
-        self.client.post(f"/questions/{question.pk}/", {"answer": "c"})
+        self.client.post(f"/questions/{question.pk}/", {"answer": "Paris"})
 
         # Make another POST request with a different answer
-        response = self.client.post(f"/questions/{question.pk}/", {"answer": "a"})
+        response = self.client.post(f"/questions/{question.pk}/", {"answer": "Berlin"})
 
         # Check that the response is 200 OK
         self.assertEqual(response.status_code, 200)
@@ -75,10 +70,10 @@ class QuestionDetailViewTests(TestCase):
         question = self.question
 
         # Make a POST request to the question detail view with the selected answer
-        self.client.post(f"/questions/{question.pk}/", {"answer": "a"})
+        self.client.post(f"/questions/{question.pk}/", {"answer": "Berlin"})
 
         # Make another POST request with a different answer
-        response = self.client.post(f"/questions/{question.pk}/", {"answer": "c"})
+        response = self.client.post(f"/questions/{question.pk}/", {"answer": "Paris"})
 
         # Check that the response is 200 OK
         self.assertEqual(response.status_code, 200)
