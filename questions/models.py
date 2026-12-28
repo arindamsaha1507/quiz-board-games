@@ -55,19 +55,18 @@ class MultipleChoiceQuestion(Question):
             )
 
 class TrueFalseQuestion(Question):
-    """True/False question with a boolean answer."""
+    """True/False question with a True or False answer."""
+
+    class AnswerChoices(models.TextChoices):
+        TRUE = "True", "True"
+        FALSE = "False", "False"
 
     @property
     def options(self) -> list[str]:
-        return ["True", "False"]
+        return list(self.AnswerChoices.values)
 
     def clean(self):
         super().clean()
-        if self.answer in ["T", "t", "true"]:
-            self.answer = "True"
-        elif self.answer in ["F", "f", "false"]:
-            self.answer = "False"
-
         if self.answer not in self.options:
             raise ValidationError(
                 {"answer": "The answer must be either 'True' or 'False'."}
