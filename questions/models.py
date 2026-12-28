@@ -16,6 +16,11 @@ class Question(models.Model):
 
         return clean(response) == clean(self.answer)
 
+    def get_child(self):
+        for name in ("multiplechoicequestion", "truefalsequestion"):
+            if hasattr(self, name):
+                return getattr(self, name)
+        return self
 
 class Clue(models.Model):
     question = models.ForeignKey(
@@ -26,7 +31,7 @@ class Clue(models.Model):
     image = models.ImageField(upload_to="clues/", blank=True)
 
     class Meta:
-        ordering = ["order"]
+        ordering = ("order",)
 
 
 class MultipleChoiceQuestion(Question):
@@ -47,4 +52,23 @@ class MultipleChoiceQuestion(Question):
         if self.answer not in self.options:
             raise ValidationError(
                 {"answer": "The answer must match one of the options."}
+            )
+
+class TrueFalseQuestion(Question):
+    """True/False question with a boolean answer."""
+
+    @property
+    def options(self) -> list[str]:
+        return ["True", "False"]
+
+    def clean(self):
+        super().clean()
+        if self.answer in ["T", "t", "true"]:
+            self.answer = "True"
+        elif self.answer in ["F", "f", "false"]:
+            self.answer = "False"
+
+        if self.answer not in self.options:
+            raise ValidationError(
+                {"answer": "The answer must be either 'True' or 'False'."}
             )

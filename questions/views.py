@@ -1,16 +1,14 @@
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import MultipleChoiceQuestion
+from .models import Question
 
 
 def question_detail(request: HttpRequest, pk: int):
-    question = get_object_or_404(MultipleChoiceQuestion, pk=pk)
+    question = get_object_or_404(Question, pk=pk).get_child()
     selected = request.POST.get("answer")
     is_correct = question.is_correct(selected) if selected else None
-    next_question = (
-        MultipleChoiceQuestion.objects.filter(pk__gt=question.pk).order_by("pk").first()
-    )
+    next_question = Question.objects.filter(pk__gt=question.pk).order_by("pk").first()
 
     results: dict[str, bool] = request.session.get("results", {})
     key = str(question.pk)
@@ -49,7 +47,7 @@ def results(request):
 def restart(request):
     if request.method == "POST":
         request.session.pop("results", None)
-    first = MultipleChoiceQuestion.objects.order_by("pk").first()
+    first = Question.objects.order_by("pk").first()
     if first:
         return redirect("question_detail", pk=first.pk)
     return redirect("results")
