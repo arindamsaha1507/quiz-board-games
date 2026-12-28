@@ -24,4 +24,5 @@ urlpatterns = [
     path("questions/<int:pk>/", views.question_detail, name="question_detail"),
     path("results/", views.results, name="results"),
     path("restart/", views.restart, name="restart"),
+    path("ladders/<int:pk>/", views.ladder_detail, name="ladder_detail"),
 ]

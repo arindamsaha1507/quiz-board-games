@@ -1,7 +1,7 @@
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import Question
+from .models import ClueQuestion, Question
 
 
 def question_detail(request: HttpRequest, pk: int):
@@ -28,6 +28,38 @@ def question_detail(request: HttpRequest, pk: int):
             "next_question": next_question,
             "score": score,
             "answered": len(results),
+        },
+    )
+
+
+def ladder_detail(request: HttpRequest, pk: int):
+    question = get_object_or_404(
+        ClueQuestion, pk=pk, format=ClueQuestion.Format.LADDERS
+    )
+    results = request.session.get("results", {})
+    shown_by_question = request.session.get("shown", {})
+    key = str(question.pk)
+    shown = shown_by_question.get(key, 1)
+
+    if request.method == "POST" and key not in results:
+        response = request.POST.get("answer", "").strip()
+        if "next_clue" in request.POST:
+            shown = min(shown + 1, question.clues.count())
+            shown_by_question[key] = shown
+            request.session["shown"] = shown_by_question
+        elif response:
+            correct = question.is_correct(response)
+            results[key] = question.points_for(shown) if correct else 0
+            request.session["results"] = results
+
+    return render(
+        request,
+        "questions/ladder.html",
+        {
+            "question": question,
+            "clues": question.visible_clues(shown),
+            "has_more": shown < question.clues.count(),
+            "points": results.get(key),
         },
     )
 

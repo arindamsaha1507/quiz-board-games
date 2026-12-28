@@ -1,5 +1,10 @@
+from typing import TYPE_CHECKING
+
 from django.core.exceptions import ValidationError
 from django.db import models
+
+if TYPE_CHECKING:
+    from django.db.models.manager import RelatedManager
 
 # Create your models here.
 
@@ -9,6 +14,9 @@ class Question(models.Model):
 
     prompt = models.TextField(blank=True)
     answer = models.CharField(max_length=200)
+
+    if TYPE_CHECKING:
+        clues: RelatedManager[Clue]
 
     def is_correct(self, response: str) -> bool:
         def clean(value):
@@ -71,3 +79,20 @@ class TrueFalseQuestion(Question):
             raise ValidationError(
                 {"answer": "The answer must be either 'True' or 'False'."}
             )
+
+
+class ClueQuestion(Question):
+    """One final answer, with clues revealed one at a time."""
+
+    class Format(models.TextChoices):
+        COMMON_THREAD = "thread", "String theory: common thread"
+        PREDICTION = "prediction", "String theory: prediction"
+        LADDERS = "ladders", "Ladders"
+
+    format = models.CharField(max_length=20, choices=Format.choices)
+
+    def visible_clues(self, shown: int):
+        return self.clues.all()[:shown]
+
+    def points_for(self, shown: int) -> int:
+        return max(self.clues.count() - shown + 1, 1)
