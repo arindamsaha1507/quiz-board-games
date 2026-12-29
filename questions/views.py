@@ -36,8 +36,8 @@ def ladder_detail(request: HttpRequest, pk: int):
     question = get_object_or_404(
         ClueQuestion, pk=pk, format=ClueQuestion.Format.LADDERS
     )
-    results = request.session.get("results", {})
-    shown_by_question = request.session.get("shown", {})
+    results: dict[str, int] = request.session.get("results", {})
+    shown_by_question: dict[str, int] = request.session.get("shown", {})
     key = str(question.pk)
     shown = shown_by_question.get(key, 1)
 
@@ -64,8 +64,8 @@ def ladder_detail(request: HttpRequest, pk: int):
     )
 
 
-def results(request):
-    answers = request.session.get("results", {})
+def results(request: HttpRequest):
+    answers: dict[str, int] = request.session.get("results", {})
     return render(
         request,
         "questions/results.html",
@@ -76,7 +76,7 @@ def results(request):
     )
 
 
-def restart(request):
+def restart(request: HttpRequest):
     if request.method == "POST":
         request.session.pop("results", None)
     first = Question.objects.order_by("pk").first()

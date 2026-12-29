@@ -1,5 +1,6 @@
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
 
+from .answer_check import check_answer
 from .models import MultipleChoiceQuestion
 
 # Create your tests here.
@@ -81,3 +82,14 @@ class QuestionDetailViewTests(TestCase):
         # Check that the score is not updated in the session
         self.assertEqual(self.client.session["results"][str(question.pk)], False)
         self.assertEqual(response.context["score"], 0)
+
+
+class CheckAnswerTests(SimpleTestCase):
+    def test_keywords_in_a_sentence(self):
+        result = check_answer(
+            "They are all named after Rivers!", [], ["named", "rivers"]
+        )
+        self.assertEqual(result, "keyword_match")
+
+    def test_no_keywords_does_not_accept_everything(self):
+        self.assertEqual(check_answer("anything", ["Rivers"], []), "review")

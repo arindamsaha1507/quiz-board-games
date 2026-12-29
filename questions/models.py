@@ -3,6 +3,8 @@ from typing import TYPE_CHECKING
 from django.core.exceptions import ValidationError
 from django.db import models
 
+from .answer_check import check_answer
+
 if TYPE_CHECKING:
     from django.db.models.manager import RelatedManager
 
@@ -14,15 +16,18 @@ class Question(models.Model):
 
     prompt = models.TextField(blank=True)
     answer = models.CharField(max_length=200)
+    accepted_answers = models.TextField(blank=True, help_text="One per line.")
+    keywords = models.TextField(blank=True, help_text="One per line.")
 
     if TYPE_CHECKING:
         clues: RelatedManager[Clue]
 
-    def is_correct(self, response: str) -> bool:
-        def clean(value):
-            return " ".join(value.split()).casefold()
+    def check_response(self, response: str) -> str:
+        presets = [self.answer, *self.accepted_answers.splitlines()]
+        return check_answer(response, presets, self.keywords.splitlines())
 
-        return clean(response) == clean(self.answer)
+    def is_correct(self, response: str) -> bool:
+        return self.check_response(response) != "review"
 
     def get_child(self):
         for name in ("multiplechoicequestion", "truefalsequestion"):
