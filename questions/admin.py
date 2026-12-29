@@ -1,10 +1,16 @@
 from django.contrib import admin
 
-from .models import Clue, ClueQuestion, MultipleChoiceQuestion, TrueFalseQuestion
+from .models import (
+    Clue,
+    ClueQuestion,
+    GrillQuestion,
+    MultipleChoiceQuestion,
+    TrueFalseQuestion,
+)
 
 admin.site.register(MultipleChoiceQuestion)
 admin.site.register(TrueFalseQuestion)
-
+admin.site.register(GrillQuestion)
 
 class ClueInline(admin.TabularInline):
     model = Clue

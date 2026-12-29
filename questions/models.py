@@ -27,10 +27,15 @@ class Question(models.Model):
         return check_answer(response, presets, self.keywords.splitlines())
 
     def is_correct(self, response: str) -> bool:
-        return self.check_response(response) != "review"
+        return self.check_response(response) in ("correct", "keyword_match")
 
     def get_child(self):
-        for name in ("multiplechoicequestion", "truefalsequestion"):
+        for name in (
+            "multiplechoicequestion",
+            "truefalsequestion",
+            "cluequestion",
+            "grillquestion",
+        ):
             if hasattr(self, name):
                 return getattr(self, name)
         return self
@@ -56,6 +61,9 @@ class MultipleChoiceQuestion(Question):
     def options(self) -> list[str]:
         return [line.strip() for line in self.options_text.splitlines() if line.strip()]
 
+    def check_response(self, response: str) -> str:
+        return "correct" if response == self.answer else "incorrect"
+
     def clean(self):
         super().clean()
         if len(self.options) < 2:
@@ -73,6 +81,9 @@ class TrueFalseQuestion(Question):
     class AnswerChoices(models.TextChoices):
         TRUE = "True", "True"
         FALSE = "False", "False"
+
+    def check_response(self, response: str) -> str:
+        return "correct" if response == self.answer else "incorrect"
 
     @property
     def options(self) -> list[str]:
@@ -101,3 +112,12 @@ class ClueQuestion(Question):
 
     def points_for(self, shown: int) -> int:
         return max(self.clues.count() - shown + 1, 1)
+
+
+class GrillQuestion(Question):
+    """A generic question: a prompt and a typed answer."""
+
+    def clean(self):
+        super().clean()
+        if not self.prompt.strip():
+            raise ValidationError({"prompt": "A Grill needs a prompt."})

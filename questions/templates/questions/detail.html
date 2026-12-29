@@ -1,10 +1,14 @@
-<h1>{{ question.prompt }}</h1>
+<div>{{ question.prompt|linebreaks }}</div>
 
 <form method="post">
   {% csrf_token %}
-  {% for option in question.options %}
-    <label><input type="radio" name="answer" value="{{ option }}" required> {{ option }}</label><br>
-  {% endfor %}
+  {% if question.options %}
+    {% for option in question.options %}
+      <label><input type="radio" name="answer" value="{{ option }}" required> {{ option }}</label><br>
+    {% endfor %}
+  {% else %}
+    <textarea name="answer" rows="3" cols="50" required></textarea><br>
+  {% endif %}
   <button type="submit">Check</button>
 </form>
 
