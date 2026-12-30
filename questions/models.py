@@ -40,6 +40,7 @@ class Question(models.Model):
             "shortquestion",
             "wordlequestion",
             "multipleselectquestion",
+            "missinglinkquestion",
         ):
             if hasattr(self, name):
                 return getattr(self, name)
@@ -181,3 +182,15 @@ class MultipleSelectQuestion(Question):
             raise ValidationError(
                 {"answer": "List each correct option once, exactly as written."}
             )
+
+class MissingLinkQuestion(Question):
+    """Find B, which links A to C."""
+
+    start = models.CharField("A", max_length=200)
+    end = models.CharField("C", max_length=200)
+    link_rule = models.TextField(help_text="What counts as a link.")
+
+    def clean(self):
+        super().clean()
+        if self.start.strip().casefold() == self.end.strip().casefold():
+            raise ValidationError({"end": "A and C must be different."})

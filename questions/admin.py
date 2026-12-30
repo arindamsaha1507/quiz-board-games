@@ -6,6 +6,7 @@ from .models import (
     Clue,
     ClueQuestion,
     GrillQuestion,
+    MissingLinkQuestion,
     MultipleChoiceQuestion,
     MultipleSelectQuestion,
     ShortQuestion,
@@ -18,7 +19,7 @@ admin.site.register(TrueFalseQuestion)
 admin.site.register(GrillQuestion)
 admin.site.register(ShortQuestion)
 admin.site.register(MultipleSelectQuestion)
-
+admin.site.register(MissingLinkQuestion)
 class ClueInline(admin.TabularInline):
     model = Clue
     extra = 4
