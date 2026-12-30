@@ -1,9 +1,10 @@
-import re
+import unicodedata
 
 
 def words(text: str) -> list[str]:
-    return re.findall(r"\w+", text.casefold())
-
+    text = unicodedata.normalize("NFC", text.casefold())
+    kept = (c if unicodedata.category(c)[0] in "LMN" else " " for c in text)
+    return "".join(kept).split()
 
 def check_answer(response: str, presets: list[str], keywords: list[str]) -> str:
     """Return 'correct', 'keyword_match' or 'review'."""
