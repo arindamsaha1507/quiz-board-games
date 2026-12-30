@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 
 from .answer_check import check_answer
-from .models import MultipleChoiceQuestion, ShortQuestion
+from .models import MultipleChoiceQuestion, MultipleSelectQuestion, ShortQuestion
 from .wordle import letter_colours
 
 # Create your tests here.
@@ -116,3 +116,12 @@ class LetterColourTests(SimpleTestCase):
             letter_colours("EERIE", "THEME"),
             ["yellow", "grey", "grey", "grey", "green"],
         )
+
+
+class MultipleSelectTests(SimpleTestCase):
+    def test_order_matters_only_when_ordered(self):
+        question = MultipleSelectQuestion(answer="Sahara\nThar")
+        self.assertTrue(question.is_correct("Thar\nSahara"))
+
+        question.ordered = True
+        self.assertFalse(question.is_correct("Thar\nSahara"))
