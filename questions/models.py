@@ -35,6 +35,8 @@ class Question(models.Model):
             "truefalsequestion",
             "cluequestion",
             "grillquestion",
+            "shortquestion",
+            "wordlequestion",
         ):
             if hasattr(self, name):
                 return getattr(self, name)
@@ -133,3 +135,17 @@ class ShortQuestion(Question):
             raise ValidationError({"prompt": "A short question needs a prompt."})
         if len(prompt.splitlines()) > 1:
             raise ValidationError({"prompt": "Keep a short question to one line."})
+
+class WordleQuestion(Question):
+    """One-word answer, hinted at by coloured words of the same length."""
+
+    dictionary_words_only = models.BooleanField(default=True)
+
+    def check_response(self, response: str) -> str:
+        same = response.strip().casefold() == self.answer.casefold()
+        return "correct" if same else "incorrect"
+
+    def clean(self):
+        super().clean()
+        if not self.answer.isalpha():
+            raise ValidationError({"answer": "Use one word, letters only."})
