@@ -4,30 +4,23 @@ from django.forms.models import BaseInlineFormSet
 
 from .models import (
     Clue,
-    ClueQuestion,
+    CommonThreadQuestion,
     GrillQuestion,
+    LaddersQuestion,
     MissingLinkQuestion,
     MultipleChoiceQuestion,
     MultipleSelectQuestion,
+    PredictionQuestion,
+    QuestionImage,
     ShortQuestion,
     TrueFalseQuestion,
     WordleQuestion,
 )
 
-admin.site.register(MultipleChoiceQuestion)
-admin.site.register(TrueFalseQuestion)
-admin.site.register(GrillQuestion)
-admin.site.register(ShortQuestion)
-admin.site.register(MultipleSelectQuestion)
-admin.site.register(MissingLinkQuestion)
+
 class ClueInline(admin.TabularInline):
     model = Clue
     extra = 4
-
-
-@admin.register(ClueQuestion)
-class ClueQuestionAdmin(admin.ModelAdmin):
-    inlines = (ClueInline,)
 
 
 class WordleClueFormSet(BaseInlineFormSet):
@@ -45,7 +38,40 @@ class WordleClueFormSet(BaseInlineFormSet):
 class WordleClueInline(ClueInline):
     formset = WordleClueFormSet
 
+class ImageInline(admin.TabularInline):
+    model = QuestionImage
+    extra = 1
 
-@admin.register(WordleQuestion)
-class WordleQuestionAdmin(admin.ModelAdmin):
-    inlines = (WordleClueInline,)
+
+class QuestionAdmin(admin.ModelAdmin):
+    inlines = (ImageInline,)
+
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if not obj.reference_url:
+            self.message_user(request, "Please add a reference link.", "warning")
+
+
+class ClueQuestionAdmin(QuestionAdmin):
+    inlines = (ClueInline, ImageInline)
+    exclude = ("format",)
+
+
+class WordleQuestionAdmin(QuestionAdmin):
+    inlines = (WordleClueInline, ImageInline)
+
+
+for model in (
+    MultipleChoiceQuestion,
+    TrueFalseQuestion,
+    GrillQuestion,
+    ShortQuestion,
+    MultipleSelectQuestion,
+    MissingLinkQuestion,
+):
+    admin.site.register(model, QuestionAdmin)
+
+for model in (LaddersQuestion, CommonThreadQuestion, PredictionQuestion):
+    admin.site.register(model, ClueQuestionAdmin)
+
+admin.site.register(WordleQuestion, WordleQuestionAdmin)

@@ -20,6 +20,8 @@ class Question(models.Model):
     answer = models.TextField()
     accepted_answers = models.TextField(blank=True, help_text="One per line.")
     keywords = models.TextField(blank=True, help_text="One per line.")
+    explanation = models.TextField(blank=True)
+    reference_url = models.URLField(blank=True, help_text="Strongly recommended.")
 
     if TYPE_CHECKING:
         clues: RelatedManager[Clue]
@@ -194,3 +196,55 @@ class MissingLinkQuestion(Question):
         super().clean()
         if self.start.strip().casefold() == self.end.strip().casefold():
             raise ValidationError({"end": "A and C must be different."})
+
+
+class FormatManager(models.Manager):
+    def get_queryset(self):
+        return super().get_queryset().filter(format=self.model.FORMAT)
+
+
+class FixedFormat(ClueQuestion):
+    FORMAT: str
+
+    objects = FormatManager()
+
+    class Meta:
+        abstract = False
+        proxy = True
+
+    def save(self, *args, **kwargs):
+        self.format = self.FORMAT
+        super().save(*args, **kwargs)
+
+
+class LaddersQuestion(FixedFormat):
+    FORMAT = ClueQuestion.Format.LADDERS
+
+    class Meta:
+        proxy = True
+
+
+class CommonThreadQuestion(FixedFormat):
+    FORMAT = ClueQuestion.Format.COMMON_THREAD
+
+    class Meta:
+        proxy = True
+
+
+class PredictionQuestion(FixedFormat):
+    FORMAT = ClueQuestion.Format.PREDICTION
+
+    class Meta:
+        proxy = True
+
+
+class QuestionImage(models.Model):
+    class ShowWith(models.TextChoices):
+        QUESTION = "question", "Question"
+        ANSWER = "answer", "Answer explanation"
+
+    question = models.ForeignKey(
+        Question, on_delete=models.CASCADE, related_name="images"
+    )
+    image = models.ImageField(upload_to="questions/")
+    show_with = models.CharField(max_length=10, choices=ShowWith.choices)
