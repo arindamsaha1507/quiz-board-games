@@ -10,12 +10,14 @@ if TYPE_CHECKING:
 
 # Create your models here.
 
+def lines(text: str) -> list[str]:
+    return [line.strip() for line in text.splitlines() if line.strip()]
 
 class Question(models.Model):
     """Base class for questions."""
 
     prompt = models.TextField(blank=True)
-    answer = models.CharField(max_length=200)
+    answer = models.TextField()
     accepted_answers = models.TextField(blank=True, help_text="One per line.")
     keywords = models.TextField(blank=True, help_text="One per line.")
 
@@ -37,6 +39,7 @@ class Question(models.Model):
             "grillquestion",
             "shortquestion",
             "wordlequestion",
+            "multipleselectquestion",
         ):
             if hasattr(self, name):
                 return getattr(self, name)
@@ -149,3 +152,32 @@ class WordleQuestion(Question):
         super().clean()
         if not self.answer.isalpha():
             raise ValidationError({"answer": "Use one word, letters only."})
+
+class MultipleSelectQuestion(Question):
+    """Several correct options; put them in order in `answer` if ordered."""
+
+    options_text = models.TextField("options", help_text="One option per line.")
+    ordered = models.BooleanField(default=False)
+
+    @property
+    def options(self) -> list[str]:
+        return lines(self.options_text)
+
+    def check_response(self, response: str) -> str:
+        """`response` is the selected options, one per line."""
+        given, correct = lines(response), lines(self.answer)
+        if self.ordered:
+            matches = given == correct
+        else:
+            matches = sorted(given) == sorted(correct)
+        return "correct" if matches else "incorrect"
+
+    def clean(self):
+        super().clean()
+        correct = lines(self.answer)
+        if len(set(self.options)) != len(self.options):
+            raise ValidationError({"options_text": "Options must be different."})
+        if len(set(correct)) != len(correct) or not set(correct) <= set(self.options):
+            raise ValidationError(
+                {"answer": "List each correct option once, exactly as written."}
+            )

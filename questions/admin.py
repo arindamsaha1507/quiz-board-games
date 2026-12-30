@@ -7,6 +7,7 @@ from .models import (
     ClueQuestion,
     GrillQuestion,
     MultipleChoiceQuestion,
+    MultipleSelectQuestion,
     ShortQuestion,
     TrueFalseQuestion,
     WordleQuestion,
@@ -16,6 +17,7 @@ admin.site.register(MultipleChoiceQuestion)
 admin.site.register(TrueFalseQuestion)
 admin.site.register(GrillQuestion)
 admin.site.register(ShortQuestion)
+admin.site.register(MultipleSelectQuestion)
 
 class ClueInline(admin.TabularInline):
     model = Clue
