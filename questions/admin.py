@@ -5,12 +5,14 @@ from .models import (
     ClueQuestion,
     GrillQuestion,
     MultipleChoiceQuestion,
+    ShortQuestion,
     TrueFalseQuestion,
 )
 
 admin.site.register(MultipleChoiceQuestion)
 admin.site.register(TrueFalseQuestion)
 admin.site.register(GrillQuestion)
+admin.site.register(ShortQuestion)
 
 class ClueInline(admin.TabularInline):
     model = Clue

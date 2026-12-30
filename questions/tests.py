@@ -1,7 +1,8 @@
+from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, TestCase
 
 from .answer_check import check_answer
-from .models import MultipleChoiceQuestion
+from .models import MultipleChoiceQuestion, ShortQuestion
 
 # Create your tests here.
 
@@ -93,3 +94,10 @@ class CheckAnswerTests(SimpleTestCase):
 
     def test_no_keywords_does_not_accept_everything(self):
         self.assertEqual(check_answer("anything", ["Rivers"], []), "review")
+
+
+class ShortQuestionTests(TestCase):
+    def test_multiline_prompt_is_rejected(self):
+        question = ShortQuestion(prompt="One\nTwo", answer="x")
+        with self.assertRaises(ValidationError):
+            question.full_clean()

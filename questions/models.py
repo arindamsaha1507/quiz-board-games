@@ -121,3 +121,15 @@ class GrillQuestion(Question):
         super().clean()
         if not self.prompt.strip():
             raise ValidationError({"prompt": "A Grill needs a prompt."})
+
+
+class ShortQuestion(Question):
+    """A one-line question with a typed answer."""
+
+    def clean(self):
+        super().clean()
+        prompt = self.prompt.strip()
+        if not prompt:
+            raise ValidationError({"prompt": "A short question needs a prompt."})
+        if len(prompt.splitlines()) > 1:
+            raise ValidationError({"prompt": "Keep a short question to one line."})
