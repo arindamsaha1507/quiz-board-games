@@ -3,6 +3,7 @@ from django.test import SimpleTestCase, TestCase
 
 from .answer_check import check_answer
 from .models import MultipleChoiceQuestion, ShortQuestion
+from .wordle import letter_colours
 
 # Create your tests here.
 
@@ -101,3 +102,17 @@ class ShortQuestionTests(TestCase):
         question = ShortQuestion(prompt="One\nTwo", answer="x")
         with self.assertRaises(ValidationError):
             question.full_clean()
+
+
+class LetterColourTests(SimpleTestCase):
+    def test_repeated_letter_is_coloured_only_once(self):
+        self.assertEqual(
+            letter_colours("LLAMA", "HELLO"),
+            ["yellow", "yellow", "grey", "grey", "grey"],
+        )
+
+    def test_green_takes_priority_over_yellow(self):
+        self.assertEqual(
+            letter_colours("EERIE", "THEME"),
+            ["yellow", "grey", "grey", "grey", "green"],
+        )
